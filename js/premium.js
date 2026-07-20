@@ -114,9 +114,55 @@
             counters.forEach(animateCounter);
         }
 
-        /* ---------- Quick View modal population ---------- */
+        /* ---------- Quick View modal population + image gallery ---------- */
         var quickViewModal = document.getElementById("quickViewModal");
         if (quickViewModal) {
+            var qvGallery = [];
+
+            function renderQvThumbs(strip, gallery, img, titleText) {
+                strip.innerHTML = "";
+                if (!gallery || gallery.length <= 1) {
+                    strip.style.display = "none";
+                    return;
+                }
+                strip.style.display = "flex";
+                gallery.forEach(function (item, i) {
+                    var wrap = document.createElement("div");
+                    wrap.className = "qv-thumb-item";
+
+                    var btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "qv-thumb" + (i === 0 ? " is-active" : "");
+                    btn.setAttribute("aria-label", "View " + (item.label || "image " + (i + 1)));
+
+                    var tImg = document.createElement("img");
+                    tImg.src = item.src;
+                    tImg.alt = item.label || "";
+                    tImg.loading = "lazy";
+                    btn.appendChild(tImg);
+
+                    var lbl = document.createElement("div");
+                    lbl.className = "qv-thumb-label";
+                    lbl.textContent = item.label || "";
+
+                    btn.addEventListener("click", function () {
+                        img.style.opacity = "0";
+                        setTimeout(function () {
+                            img.src = item.src;
+                            img.alt = item.label || titleText;
+                            img.style.opacity = "1";
+                        }, 120);
+                        strip.querySelectorAll(".qv-thumb").forEach(function (t, ti) {
+                            t.classList.toggle("is-active", ti === i);
+                        });
+                    });
+
+                    wrap.appendChild(btn);
+                    wrap.appendChild(lbl);
+                    strip.appendChild(wrap);
+                });
+            }
+
             quickViewModal.addEventListener("show.bs.modal", function (event) {
                 var btn = event.relatedTarget;
                 if (!btn) return;
@@ -127,21 +173,40 @@
                 var desc = document.getElementById("qvDesc");
                 var packs = document.getElementById("qvPacks");
                 var nutri = document.getElementById("qvNutrition");
+                var strip = document.getElementById("qvThumbStrip");
                 var catClass = btn.getAttribute("data-cat-class");
                 var imgSrc = btn.getAttribute("data-img");
                 var titleText = btn.getAttribute("data-title") || "";
+
+                var galleryJson = btn.getAttribute("data-gallery");
+                try {
+                    qvGallery = galleryJson ? JSON.parse(galleryJson) : [];
+                } catch (e) {
+                    qvGallery = [];
+                }
+                if (!qvGallery.length) {
+                    qvGallery = [{ src: imgSrc, label: "" }];
+                }
+
                 if (media && catClass) {
                     media.className = "media-placeholder " + catClass;
                 }
-                if (img && imgSrc) {
-                    img.src = imgSrc;
+                if (img) {
+                    img.src = qvGallery[0].src;
                     img.alt = titleText;
+                    img.style.opacity = "1";
                 }
                 if (catLabel) catLabel.innerHTML = btn.getAttribute("data-cat-label") || "";
                 if (title) title.textContent = titleText;
                 if (desc) desc.innerHTML = btn.getAttribute("data-desc") || "";
                 if (packs) packs.innerHTML = btn.getAttribute("data-packs") || "";
                 if (nutri) nutri.innerHTML = btn.getAttribute("data-nutrition") || "";
+                if (strip) renderQvThumbs(strip, qvGallery, img, titleText);
+            });
+
+            quickViewModal.addEventListener("hidden.bs.modal", function () {
+                var strip = document.getElementById("qvThumbStrip");
+                if (strip) { strip.innerHTML = ""; strip.style.display = "none"; }
             });
         }
 
@@ -467,29 +532,6 @@
                 }
                 gsap.to(psvCards, psvTween);
             }
-        }
-
-        /* ---------- Our Process v3: 3D mouse-tilt on cards (desktop only) ---------- */
-        if (psvCards.length && hasGSAP && !reduceMotion && window.matchMedia("(min-width: 992px)").matches) {
-            psvCards.forEach(function (card) {
-                card.style.transformPerspective = "700px";
-                card.addEventListener("mousemove", function (e) {
-                    var rect = card.getBoundingClientRect();
-                    var px = (e.clientX - rect.left) / rect.width - 0.5;
-                    var py = (e.clientY - rect.top) / rect.height - 0.5;
-                    gsap.to(card, {
-                        rotateY: px * 12,
-                        rotateX: py * -12,
-                        y: -10,
-                        scale: 1.02,
-                        duration: .4,
-                        ease: "power2.out"
-                    });
-                });
-                card.addEventListener("mouseleave", function () {
-                    gsap.to(card, { rotateY: 0, rotateX: 0, y: 0, scale: 1, duration: .5, ease: "power2.out" });
-                });
-            });
         }
 
     });
