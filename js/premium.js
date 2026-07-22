@@ -473,21 +473,126 @@
             });
         }
 
-        /* ---------- Contact form -> pre-filled email handoff ---------- */
+        /* ---------- Contact form -> validated AJAX submit to contact-handler.php ---------- */
         var contactForm = document.getElementById("contactForm");
         if (contactForm) {
+            var ccFields = {
+                name: { el: document.getElementById("name"), error: document.getElementById("nameError") },
+                email: { el: document.getElementById("email"), error: document.getElementById("emailError") },
+                phone: { el: document.getElementById("phone"), error: document.getElementById("phoneError") },
+                message: { el: document.getElementById("message"), error: document.getElementById("messageError") }
+            };
+            var ccStatus = document.getElementById("formStatus");
+            var ccSubmitBtn = document.getElementById("contactSubmitBtn");
+            var ccSubmitBtnHTML = ccSubmitBtn ? ccSubmitBtn.innerHTML : "";
+
+            var ccValidators = {
+                name: function (v) { return v.trim().length >= 2 && v.trim().length <= 100; },
+                email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); },
+                phone: function (v) {
+                    if (v.trim() === "") return true;
+                    var digits = v.replace(/[^0-9]/g, "");
+                    return /^[0-9+\s()-]{7,20}$/.test(v.trim()) && digits.length >= 7 && digits.length <= 15;
+                },
+                message: function (v) { return v.trim().length >= 10 && v.trim().length <= 2000; }
+            };
+
+            function ccSetFieldState(key, isValid) {
+                var field = ccFields[key];
+                if (!field || !field.el) return;
+                field.el.classList.toggle("is-invalid", !isValid);
+                field.el.classList.toggle("is-valid", isValid && field.el.value.trim() !== "");
+            }
+
+            function ccValidateField(key) {
+                var field = ccFields[key];
+                if (!field || !field.el) return true;
+                var isValid = ccValidators[key](field.el.value);
+                ccSetFieldState(key, isValid);
+                return isValid;
+            }
+
+            Object.keys(ccFields).forEach(function (key) {
+                var field = ccFields[key];
+                if (!field.el) return;
+                field.el.addEventListener("input", function () { ccValidateField(key); });
+                field.el.addEventListener("blur", function () { ccValidateField(key); });
+            });
+
+            function ccShowStatus(message, isError) {
+                if (!ccStatus) return;
+                ccStatus.classList.add("is-visible");
+                ccStatus.classList.toggle("is-error", !!isError);
+                ccStatus.innerHTML = '<i class="fa ' + (isError ? "fa-triangle-exclamation" : "fa-paper-plane") + '"></i> ' + message;
+            }
+
+            function ccApplyServerErrors(errors) {
+                Object.keys(errors).forEach(function (key) {
+                    var field = ccFields[key];
+                    if (!field || !field.el) return;
+                    field.el.classList.add("is-invalid");
+                    field.el.classList.remove("is-valid");
+                    if (field.error) field.error.textContent = errors[key];
+                });
+            }
+
             contactForm.addEventListener("submit", function (e) {
                 e.preventDefault();
-                var val = function (id) { var el = document.getElementById(id); return el ? el.value : ""; };
-                var name = val("name"), email = val("email"), phone = val("phone"), reason = val("reason"), message = val("message");
-                var subject = "Shashwath Dairy Enquiry: " + (reason || "General Enquiry");
-                var body = "Name: " + name + "\nEmail: " + email + "\nPhone: " + phone + "\n\n" + message;
-                var status = document.getElementById("formStatus");
-                if (status) {
-                    status.classList.add("is-visible");
-                    status.innerHTML = '<i class="fa fa-paper-plane"></i> Opening your email app with this pre-filled — just hit send!';
+
+                var validFlags = Object.keys(ccFields).map(function (key) { return ccValidateField(key); });
+                var allValid = validFlags.every(Boolean);
+
+                if (!allValid) {
+                    ccShowStatus("Please fix the highlighted fields and try again.", true);
+                    var firstInvalid = contactForm.querySelector(".is-invalid");
+                    if (firstInvalid) firstInvalid.focus();
+                    return;
                 }
-                window.location.href = "mailto:info@shashwath.in?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+
+                var payload = {
+                    name: ccFields.name.el.value.trim(),
+                    email: ccFields.email.el.value.trim(),
+                    phone: ccFields.phone.el.value.trim(),
+                    reason: (document.getElementById("reason") || {}).value || "General Enquiry",
+                    message: ccFields.message.el.value.trim(),
+                    website: (document.getElementById("website") || {}).value || ""
+                };
+
+                if (ccSubmitBtn) {
+                    ccSubmitBtn.disabled = true;
+                    ccSubmitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Sending…';
+                }
+                ccShowStatus("Sending your message…", false);
+
+                fetch("contact-handler.php", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                })
+                    .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+                    .then(function (result) {
+                        if (result.ok && result.data.success) {
+                            ccShowStatus(result.data.message || "Thanks! Your message has been sent.", false);
+                            contactForm.reset();
+                            Object.keys(ccFields).forEach(function (key) {
+                                if (ccFields[key].el) ccFields[key].el.classList.remove("is-valid", "is-invalid");
+                            });
+                        } else if (result.data && result.data.errors) {
+                            ccApplyServerErrors(result.data.errors);
+                            ccShowStatus("Please fix the highlighted fields and try again.", true);
+                        } else {
+                            ccShowStatus((result.data && result.data.message) || "Something went wrong. Please try again later.", true);
+                        }
+                    })
+                    .catch(function () {
+                        ccShowStatus("Network error — please check your connection and try again.", true);
+                    })
+                    .finally(function () {
+                        if (ccSubmitBtn) {
+                            ccSubmitBtn.disabled = false;
+                            ccSubmitBtn.innerHTML = ccSubmitBtnHTML;
+                        }
+                    });
             });
         }
 

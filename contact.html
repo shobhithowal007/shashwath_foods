@@ -54,7 +54,7 @@
                 <div class="nav-item dropdown">
                     <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">More</a>
                     <div class="dropdown-menu m-0">
-                        <a href="images/Shashwath-Dairy-Brochure.pdf" class="dropdown-item" download="Shashwath Dairy Brochure.pdf" target="_blank" rel="noopener"><i class="fa fa-download me-2"></i>Download Brochure</a>
+                        <a href="images/Shashwat%20Dairy%20Broucher%20Updated%20B.pdf" class="dropdown-item" download="Shashwath Dairy Brochure.pdf" target="_blank" rel="noopener"><i class="fa fa-download me-2"></i>Download Brochure</a>
                     </div>
                 </div>
                 <a href="contact.html" class="nav-item nav-link active">Contact</a>
@@ -119,29 +119,32 @@
                         <div class="cc-form-icon"><i class="fa fa-paper-plane"></i></div>
                         <p class="eyebrow">Get In Touch</p>
                         <h2 class="sec-head mb-4">Tell Us How We Can Help</h2>
-                        <form class="form-floating-premium" id="contactForm">
+                        <form class="form-floating-premium" id="contactForm" novalidate>
                             <div class="row g-4">
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="text" class="form-control" id="name" placeholder="Your Name" required>
+                                        <input type="text" class="form-control" id="name" name="name" placeholder="Your Name" minlength="2" maxlength="100" required>
                                         <label for="name">Your Name</label>
+                                        <div class="invalid-feedback" id="nameError">Please enter your full name (at least 2 characters).</div>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="email" class="form-control" id="email" placeholder="Your Email" required>
+                                        <input type="email" class="form-control" id="email" name="email" placeholder="Your Email" required>
                                         <label for="email">Your Email</label>
+                                        <div class="invalid-feedback" id="emailError">Please enter a valid email address.</div>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="text" class="form-control" id="phone" placeholder="Phone Number">
+                                        <input type="tel" class="form-control" id="phone" name="phone" placeholder="Phone Number" pattern="[0-9+\s()-]{7,20}">
                                         <label for="phone">Phone Number</label>
+                                        <div class="invalid-feedback" id="phoneError">Please enter a valid phone number, or leave this blank.</div>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <select class="form-control form-select" id="reason">
+                                        <select class="form-control form-select" id="reason" name="reason">
                                             <option selected>General Enquiry</option>
                                             <option>Become a Distributor</option>
                                             <option>Bulk / Institutional Order</option>
@@ -152,13 +155,18 @@
                                 </div>
                                 <div class="col-12">
                                     <div class="form-floating">
-                                        <textarea class="form-control" placeholder="Leave a message here" id="message" style="height: 200px" required></textarea>
+                                        <textarea class="form-control" placeholder="Leave a message here" id="message" name="message" style="height: 200px" minlength="10" maxlength="2000" required></textarea>
                                         <label for="message">Message</label>
+                                        <div class="invalid-feedback" id="messageError">Please enter a message between 10 and 2000 characters.</div>
                                     </div>
+                                </div>
+                                <div class="cc-honeypot" aria-hidden="true">
+                                    <label for="website">Leave this field empty</label>
+                                    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
                                 </div>
                                 <div class="col-12">
                                     <div class="cc-submit-row">
-                                        <button class="btn-premium btn-premium-gold" type="submit">Send Message <i class="bi bi-arrow-up-right"></i></button>
+                                        <button class="btn-premium btn-premium-gold" type="submit" id="contactSubmitBtn">Send Message <i class="bi bi-arrow-up-right"></i></button>
                                         <div class="form-status-msg" id="formStatus" role="status"></div>
                                     </div>
                                 </div>

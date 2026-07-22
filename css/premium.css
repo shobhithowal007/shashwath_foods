@@ -576,7 +576,8 @@ a { text-decoration: none; }
 ========================================================= */
 .hero-premium {
     position: relative;
-    min-height: 88vh;
+    width: 100%;
+    aspect-ratio: 2004 / 1417;
     display: flex;
     align-items: center;
     overflow: hidden;
@@ -605,7 +606,7 @@ a { text-decoration: none; }
 }
 
 .hero-premium .hero-bg-showcase {
-    object-fit: contain;
+    object-fit: cover;
     object-position: center center;
     transform: none;
     will-change: auto;
@@ -729,10 +730,6 @@ a { text-decoration: none; }
 }
 
 @media (max-width: 991.98px) {
-    .hero-premium {
-        min-height: 74vh;
-    }
-
     .hero-premium .hero-bg-family {
         object-position: center 90%;
     }
@@ -750,10 +747,6 @@ a { text-decoration: none; }
 }
 
 @media (max-width: 575.98px) {
-    .hero-premium {
-        min-height: 56vh;
-    }
-
     .hero-premium .hero-bg-family {
         object-fit: contain;
         object-position: center center;
@@ -888,6 +881,11 @@ a { text-decoration: none; }
     object-fit: cover; opacity: .35; mix-blend-mode: luminosity; z-index: -2;
     transform: scale(1.12);
     will-change: transform;
+}
+
+.page-header-premium .hero-bg-img.hero-bg-photo {
+    opacity: 1;
+    mix-blend-mode: normal;
 }
 
 .page-header-premium .hero-overlay {
@@ -3240,6 +3238,19 @@ a { text-decoration: none; }
 }
 
 .form-status-msg.is-visible { display: flex; }
+
+.form-status-msg.is-error {
+    background: #FDECEA;
+    color: #C5341A;
+}
+
+.cc-honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
 
 /* =========================================================
    VALUE PILLS (feature/comparison bands)
