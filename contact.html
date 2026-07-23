@@ -65,7 +65,8 @@
 
     <main id="main">
 
-    <header class="page-header-premium" data-theme="forest">
+    <header class="page-header-premium hero-photo-header" data-theme="forest">
+        <img class="hero-bg-img hero-bg-photo hero-bg-photo--contact" src="Product%20images/BG4.webp" alt="" aria-hidden="true">
         <img src="images/hamesha-badge.png" alt="Hamesha Saath Rahe, Hamesha Khas Rahe" class="page-header-badge">
         <div class="hero-overlay"></div>
         <div class="container text-center">
@@ -272,6 +273,12 @@
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script>
+        (function () {
+            if (window.emailjs) emailjs.init({ publicKey: "GNSbN8Na-AdVc1JWQ" });
+        })();
+    </script>
     <script src="js/main.js"></script>
     <script src="js/premium.js"></script>
 </body>

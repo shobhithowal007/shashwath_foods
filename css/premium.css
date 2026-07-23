@@ -886,6 +886,29 @@ a { text-decoration: none; }
 .page-header-premium .hero-bg-img.hero-bg-photo {
     opacity: 1;
     mix-blend-mode: normal;
+    transform: none;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* Per-page crop bias so each collage's key subjects (faces) stay in
+   frame instead of a plain center-crop cutting them off. */
+.page-header-premium .hero-bg-img.hero-bg-photo.hero-bg-photo--about { object-position: center 14%; }
+.page-header-premium .hero-bg-img.hero-bg-photo.hero-bg-photo--product { object-position: center 22%; }
+.page-header-premium .hero-bg-img.hero-bg-photo.hero-bg-photo--contact { object-position: center 20%; }
+
+/* The header's height is fixed by its text content, so on very wide
+   screens the fixed-height crop window becomes a shrinking fraction of
+   these wide multi-panel photos — grow the min-height with viewport
+   width so ultra-wide screens don't over-crop them. */
+.hero-photo-header {
+    min-height: clamp(390px, 22vw, 620px);
+    display: flex;
+    align-items: center;
+}
+
+.hero-photo-header .container {
+    width: 100%;
 }
 
 .page-header-premium .hero-overlay {

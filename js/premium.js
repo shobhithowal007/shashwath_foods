@@ -473,7 +473,9 @@
             });
         }
 
-        /* ---------- Contact form -> validated AJAX submit to contact-handler.php ---------- */
+        /* ---------- Contact form -> validated submit via EmailJS ---------- */
+        var EMAILJS_SERVICE_ID = "service_gduuxll";
+        var EMAILJS_TEMPLATE_ID = "template_ahvdt1u";
         var contactForm = document.getElementById("contactForm");
         if (contactForm) {
             var ccFields = {
@@ -526,16 +528,6 @@
                 ccStatus.innerHTML = '<i class="fa ' + (isError ? "fa-triangle-exclamation" : "fa-paper-plane") + '"></i> ' + message;
             }
 
-            function ccApplyServerErrors(errors) {
-                Object.keys(errors).forEach(function (key) {
-                    var field = ccFields[key];
-                    if (!field || !field.el) return;
-                    field.el.classList.add("is-invalid");
-                    field.el.classList.remove("is-valid");
-                    if (field.error) field.error.textContent = errors[key];
-                });
-            }
-
             contactForm.addEventListener("submit", function (e) {
                 e.preventDefault();
 
@@ -549,14 +541,27 @@
                     return;
                 }
 
-                var payload = {
-                    name: ccFields.name.el.value.trim(),
+                // Honeypot: if this hidden field got filled in, it's a bot — pretend success, send nothing.
+                var honeypotValue = (document.getElementById("website") || {}).value || "";
+                if (honeypotValue.trim() !== "") {
+                    ccShowStatus("Thanks! Your message has been sent.", false);
+                    contactForm.reset();
+                    return;
+                }
+
+                var name = ccFields.name.el.value.trim();
+                var templateParams = {
+                    name: name,
                     email: ccFields.email.el.value.trim(),
-                    phone: ccFields.phone.el.value.trim(),
+                    phone: ccFields.phone.el.value.trim() || "Not provided",
                     reason: (document.getElementById("reason") || {}).value || "General Enquiry",
-                    message: ccFields.message.el.value.trim(),
-                    website: (document.getElementById("website") || {}).value || ""
+                    message: ccFields.message.el.value.trim()
                 };
+
+                if (!window.emailjs) {
+                    ccShowStatus("Sorry, the messaging service failed to load. Please try again later or email us directly.", true);
+                    return;
+                }
 
                 if (ccSubmitBtn) {
                     ccSubmitBtn.disabled = true;
@@ -564,28 +569,16 @@
                 }
                 ccShowStatus("Sending your message…", false);
 
-                fetch("contact-handler.php", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                })
-                    .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
-                    .then(function (result) {
-                        if (result.ok && result.data.success) {
-                            ccShowStatus(result.data.message || "Thanks! Your message has been sent.", false);
-                            contactForm.reset();
-                            Object.keys(ccFields).forEach(function (key) {
-                                if (ccFields[key].el) ccFields[key].el.classList.remove("is-valid", "is-invalid");
-                            });
-                        } else if (result.data && result.data.errors) {
-                            ccApplyServerErrors(result.data.errors);
-                            ccShowStatus("Please fix the highlighted fields and try again.", true);
-                        } else {
-                            ccShowStatus((result.data && result.data.message) || "Something went wrong. Please try again later.", true);
-                        }
+                emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+                    .then(function () {
+                        ccShowStatus("Thanks, " + name + "! Your message has been sent — we'll get back to you soon.", false);
+                        contactForm.reset();
+                        Object.keys(ccFields).forEach(function (key) {
+                            if (ccFields[key].el) ccFields[key].el.classList.remove("is-valid", "is-invalid");
+                        });
                     })
                     .catch(function () {
-                        ccShowStatus("Network error — please check your connection and try again.", true);
+                        ccShowStatus("Sorry, something went wrong while sending your message. Please try again later or email us directly.", true);
                     })
                     .finally(function () {
                         if (ccSubmitBtn) {
