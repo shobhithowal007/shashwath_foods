@@ -10,11 +10,11 @@
             '  <div class="spinner-logo-wrap">',
             '    <span class="spinner-ring spinner-ring-outer" aria-hidden="true"></span>',
             '    <span class="spinner-ring spinner-ring-inner" aria-hidden="true"></span>',
-            '    <img src="images/logo.png" alt="Shashwath Dairy logo" class="spinner-logo">',
+            '    <img src="assets/images/logo2.webp" alt="Shashwath Dairy logo" class="spinner-logo">',
             '  </div>',
             '  <div class="spinner-loader-copy">',
             '    <p class="spinner-kicker">Fresh &amp; Healthy</p>',
-            '    <h2>Shashwath Dairy</h2>',
+            '    <p class="spinner-brand">Shashwath Dairy</p>',
             '    <p class="spinner-tagline">Preparing a fresh and delightful experience for you.</p>',
             '  </div>',
             '  <div class="spinner-dots" aria-hidden="true"><span></span><span></span><span></span></div>',
@@ -27,4 +27,6 @@
             }, 650);
         });
     }
+
+    if (window.emailjs) emailjs.init({ publicKey: "GNSbN8Na-AdVc1JWQ" });
 })();
